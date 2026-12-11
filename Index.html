@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catalogue Animés</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#12121a;color:#fff}
+header{position:sticky;top:0;background:#1c1c28;padding:10px;z-index:5}
+h1{margin:0 0 8px;font-size:18px}
+.o{display:flex;gap:6px}
+.o button{flex:1;padding:9px 4px;border:0;border-radius:8px;background:#2a2a3c;color:#fff;font-size:13px}
+.o button.a{background:#e5484d}
+input{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:0;box-sizing:border-box}
+#l{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.c{background:#1c1c28;border-radius:10px;overflow:hidden}
+.c img{width:100%;height:230px;object-fit:cover;display:block}
+.i{padding:8px}
+.i b{font-size:13px;display:block;margin-bottom:4px}
+.i p{margin:2px 0;font-size:12px;color:#c7c7d1}
+.vf{background:#2e9e5b;padding:2px 7px;border-radius:9px;font-size:11px;color:#fff}
+.vo{background:#6b6b7b;padding:2px 7px;border-radius:9px;font-size:11px;color:#fff}
+.m{grid-column:1/3;text-align:center;padding:30px;color:#c7c7d1}
+</style></head><body>
+<header><h1>Catalogue des animés</h1>
+<div class="o"><button id="b1" class="a">À venir</button><button id="b2">2027</button><button id="b3">Mieux notés</button></div>
+<input id="q" placeholder="Rechercher un animé..."></header>
+<div id="l"><div class="m">Chargement...</div></div>
+<script>
+var VF=["one piece","naruto","bleach","fullmetal","death note","attack on titan","hunter x hunter","jujutsu","chainsaw","demon slayer","kimetsu","hero academia","dragon ball","vinland","fruits basket","dr. stone","spy x family","blue lock","gintama","tokyo ghoul","one punch","haikyu","jojo","fairy tail","black clover","promised neverland","oshi no ko","solo leveling","frieren","dandadan","kaiju no. 8","sword art online","re:zero","overlord","mob psycho","cowboy bebop","evangelion","code geass"];
+var mode="1",t;
+var L=document.getElementById("l"),Q=document.getElementById("q");
+var B={"1":document.getElementById("b1"),"2":document.getElementById("b2"),"3":document.getElementById("b3")};
+function vf(x){var s=((x.title||"")+" "+(x.title_english||"")).toLowerCase();for(var i=0;i<VF.length;i++){if(s.indexOf(VF[i])>-1)return true}return false}
+function d(i){if(!i)return"Date à annoncer";return new Date(i).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}
+function carte(x){var b=vf(x)?'<span class="vf">VF disponible</span>':'<span class="vo">VOSTFR ou non confirmé</span>';
+return '<div class="c"><img src="'+x.images.jpg.large_image_url+'" alt=""><div class="i"><b>'+(x.title_english||x.title)+'</b><p>Sortie : '+d(x.aired&&x.aired.from)+'</p><p>Note : '+(x.score?x.score+" / 10":"pas encore noté")+'</p>'+b+'</div></div>'}
+function url(){var q=Q.value.trim();var u="https://api.jikan.moe/v4/anime?limit=24&sfw=true";
+if(q){u+="&q="+encodeURIComponent(q)+"&order_by=popularity&sort=asc"}
+else if(mode==="1"){u="https://api.jikan.moe/v4/seasons/upcoming?limit=24&sfw=true"}
+else if(mode==="2"){u+="&start_date=2027-01-01&end_date=2027-12-31&order_by=start_date&sort=asc"}
+else{u+="&order_by=score&sort=desc&min_score=7"}
+return u}
+function go(essai){essai=essai||0;L.innerHTML='<div class="m">Chargement...</div>';
+fetch(url()).then(function(r){if(r.status===429&&essai<3){setTimeout(function(){go(essai+1)},1500);throw 0}return r.json()}).then(function(j){if(!j.data||!j.data.length){L.innerHTML='<div class="m">Aucun résultat.</div>';return}
+var vus={},out=[];j.data.forEach(function(x){if(!vus[x.mal_id]){vus[x.mal_id]=1;out.push(x)}});L.innerHTML=out.map(carte).join("")}).catch(function(e){if(e!==0)L.innerHTML='<div class="m">Erreur de chargement. Réessaie dans un instant.</div>'})}
+function onglet(n){mode=n;for(var k in B){B[k].className=(k===n)?"a":""}Q.value="";go()}
+https://beige-dionis-85-4d99e7.tiiny.site};
+Q.oninput=function(){clearTimeout(t);t=setTimeout(function(){go()},700)};
+go();
+</script></body></html>
